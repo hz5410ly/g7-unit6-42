@@ -2221,6 +2221,32 @@ body.on-ext{overflow:auto!important; height:auto!important}
   #s-ext .aud-dock{height:620px!important}
   #s-ext .aud-panel{max-height:360px}
 }
+
+/* ---------- 7. B2/B3/B4：听前口径前置 / 长段折叠 / 操作说明收起 ---------- */
+.b8-prelisten{
+  margin:5px 0 2px!important; padding:7px 11px!important; border-left:3px solid #c8a24a!important;
+  background:#fff8e6!important; border-radius:0 6px 6px 0; color:#3e4b59; font-size:12px; line-height:1.6;
+}
+.b8-prelisten b{display:block; font-size:12px; color:#8a5a14; margin-bottom:2px}
+.b8-prelisten ul{margin:0; padding-left:17px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 16px}
+.b8-prelisten li{margin:0}
+.b8-prelisten em{font-style:normal; font-weight:700; color:#16324f}
+@media(max-width:900px){
+  .b8-prelisten{padding:6px 9px!important; font-size:11.4px!important}
+  .b8-prelisten ul{grid-template-columns:1fr; gap:1px}
+}
+.b8-fold-btn{
+  display:inline-flex; align-items:center; gap:3px; margin-top:5px; padding:2px 9px;
+  border:1px solid #cfdbe7; border-radius:5px; background:#fff; color:#16324f;
+  font-family:var(--sans); font-size:11.5px; font-weight:600; cursor:pointer;
+}
+.b8-fold-btn:hover{border-color:#c8a24a; background:#fff8e6}
+.b8-diag-interp.b8-folded p{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+#s-ex .b8-list-folded > li:nth-child(n+3){display:none!important}
+.b8-hint{margin:2px 0 8px; font-size:12px; color:var(--soft)}
+.b8-hint > summary{cursor:pointer; display:inline-flex; align-items:center; gap:4px; color:#5f7286; font-size:11.8px; user-select:none}
+.b8-hint > summary:hover{color:#16324f}
+.b8-hint > .w-hint{margin:5px 0 0!important; padding:6px 9px; background:#f4f8fc; border-radius:5px}
 </style>
 </head>
 <body>
@@ -7979,6 +8005,17 @@ window.B8DIAG_TIPS = [
       var interp = document.createElement('div');
       interp.className = 'b8-diag-interp';
       interp.innerHTML = '<span class="b8-eyebrow">开始前 · 先读一段总解读</span><h4>这 6 道题，到底在测哪一条链？</h4><p>' + esc(window.B8DIAG_INTERP || '') + '</p>';
+      var ip = interp.querySelector('p');
+      if(ip && ip.textContent.length > 140){
+        interp.classList.add('b8-folded');
+        var fbtn = document.createElement('button');
+        fbtn.type = 'button'; fbtn.className = 'b8-fold-btn'; fbtn.textContent = '展开全文 ▾';
+        fbtn.addEventListener('click', function(){
+          var folded = interp.classList.toggle('b8-folded');
+          fbtn.textContent = folded ? '展开全文 ▾' : '收起 ▴';
+        });
+        interp.appendChild(fbtn);
+      }
       qblock.insertBefore(interp, qblock.firstChild);
     }
     if(!diag.previousElementSibling || !diag.previousElementSibling.classList.contains('b8-diag-ill')){
@@ -8145,6 +8182,43 @@ window.B8DIAG_TIPS = [
     }catch(e){}
   }
 
+  function initExFolds(){
+    document.querySelectorAll('#s-ex .ex-card').forEach(function(card){
+      if(card.__b8fold) return; card.__b8fold = true;
+      var list = card.querySelector('.ex-list,.ex-kv'); if(!list) return;
+      var items = list.children; if(items.length <= 2) return;
+      list.classList.add('b8-list-folded');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'b8-fold-btn';
+      b.textContent = '展开其余 ' + (items.length - 2) + ' 条 ▾';
+      b.addEventListener('click', function(){
+        var folded = list.classList.toggle('b8-list-folded');
+        b.textContent = folded ? '展开其余 ' + (items.length - 2) + ' 条 ▾' : '收起 ▴';
+      });
+      list.parentNode.insertBefore(b, list.nextSibling);
+    });
+  }
+  function initPrelisten(){
+    if($('b8Prelisten')) return;
+    var bar = $('audBar'); if(!bar) return;
+    var box = document.createElement('div');
+    box.id = 'b8Prelisten'; box.className = 'b8-prelisten';
+    box.innerHTML = '<b>听前先看 · 三处口径边界</b><ul>'
+      + '<li><em>400 字/分钟</em>：教材原话是“力争”，是默读训练目标，不是生理临界点。</li>'
+      + '<li><em>默读发声</em>：是常见现象，不是到 400 字就被迫“闭麦”。</li>'
+      + '<li><em>越狱工具 / 特洛伊木马 / 思维透镜</em>：都是比喻，想象不是逃避现实。</li>'
+      + '</ul>';
+    bar.parentNode.insertBefore(box, bar);
+  }
+  function initHints(){
+    document.querySelectorAll('.w-hint').forEach(function(p){
+      if(p.closest('.b8-hint')) return;
+      var d = document.createElement('details'); d.className = 'b8-hint';
+      var s = document.createElement('summary'); s.textContent = '看图操作说明';
+      p.parentNode.insertBefore(d, p); d.appendChild(s); d.appendChild(p);
+    });
+  }
+
   /* ============ 6. 打开页面时的联动与初始渲染 ============ */
   function initAll(){
     buildHome();
@@ -8156,6 +8230,9 @@ window.B8DIAG_TIPS = [
     buildReview();
     setupRdcap();
     initExtTop();
+    initPrelisten();
+    initExFolds();
+    initHints();
     setTimeout(function(){ try{ if(window.RIMGS && typeof window.readPaint === 'function') window.readPaint(); }catch(e){} }, 250);
     setTimeout(initExtTop, 600);
     setTimeout(initExtTop, 1500);
@@ -8169,7 +8246,8 @@ window.B8DIAG_TIPS = [
       if(id === 's-text') setTimeout(function(){ enhanceCap(); try{ if(window.RIMGS) window.readPaint(); }catch(e){} }, 60);
       if(id === 's-guide') setTimeout(buildGuideAudio, 60);
       if(id === 's-review') setTimeout(function(){ buildReview(); decorateDiag(); }, 60);
-      if(id === 's-ext') setTimeout(initExtTop, 80);
+      if(id === 's-ex') setTimeout(initExFolds, 60);
+      if(id === 's-ext') setTimeout(function(){ initPrelisten(); initExtTop(); }, 80);
       return r;
     };
     window.openScreen.__b8wrap = true;
