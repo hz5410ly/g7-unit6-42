@@ -1936,6 +1936,7 @@ body.on-ext .aud-wrap{height:100%!important; min-height:0!important}
 .b8-top .read-left:focus{outline:none!important}
 .b8-top .read-q{font-size:15px!important; padding:0 0 6px!important; margin:0!important; border-bottom:1px solid #e6edf5; flex:none}
 .b8-top .read-q:empty{display:none!important}
+.b8-top #rdPane > *{flex:0 0 auto!important}
 .b8-top #rdPane{flex:1 1 0!important; height:auto!important; min-height:0; overflow-y:auto!important; padding-right:4px; scrollbar-width:thin}
 .b8-top .rblock{padding:5px 0!important; margin:0!important}
 .b8-top .rblock + .rblock{border-top:1px dashed #e2eaf2}
@@ -8114,7 +8115,10 @@ window.B8DIAG_TIPS = [
     var pane = $('rdPane'); if(!pane || pane.__b8obs) return;
     pane.__b8obs = true;
     try{
-      new MutationObserver(function(){ pane.scrollTop = 0; }).observe(pane, { childList:true });
+      new MutationObserver(function(){
+        pane.scrollTop = 0;
+        setTimeout(function(){ try{ pane.scrollTop = 0; }catch(e){} }, 90);
+      }).observe(pane, { childList:true });
     }catch(e){}
   }
 
